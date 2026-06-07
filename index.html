@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>すいえいれんしゅう帳 〜おうちの方へ〜</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Yusei+Magic&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --deep:#0a4d68; --mid:#1789a6; --aqua:#3fc1c9; --pale:#d7f1f6; --foam:#f3fbfc;
+    --sun:#ffb703; --coral:#ff715b; --ink:#0d3b4a;
+    --line:rgba(10,77,104,.12); --shadow:0 8px 24px rgba(10,77,104,.14);
+    --headg:linear-gradient(160deg,#0a4d68,#1789a6 70%,#3fc1c9);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:"M PLUS Rounded 1c",sans-serif; color:var(--ink); line-height:1.7;
+    background:
+      radial-gradient(1200px 400px at 110% -5%, rgba(63,193,201,.22), transparent 60%),
+      linear-gradient(180deg,#eafaff 0%,#d7f1f6 40%,#cdeef4 100%);
+    background-attachment:fixed; min-height:100vh;
+    padding-bottom:env(safe-area-inset-bottom);
+    transition:background .5s;
+  }
+  .waves{position:fixed;inset:0;z-index:0;opacity:.4;pointer-events:none;overflow:hidden;}
+  .waves svg{position:absolute;bottom:-2px;left:0;width:200%;height:120px;animation:drift 14s linear infinite;}
+  @keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  header{
+    position:relative;z-index:1;
+    padding:calc(env(safe-area-inset-top) + 22px) 22px 26px; text-align:center; color:#fff;
+    background:var(--headg); border-radius:0 0 32px 32px; box-shadow:var(--shadow); overflow:hidden;
+    transition:background .5s;
+  }
+  header::after{content:"";position:absolute;right:-30px;top:-30px;width:160px;height:160px;
+    background:radial-gradient(circle,var(--sun),transparent 70%);opacity:.45;}
+  .badge{font-family:"Yusei Magic";font-size:13px;letter-spacing:2px;opacity:.9;}
+  header h1{font-family:"Yusei Magic";font-size:25px;margin:6px 0 3px;text-shadow:0 2px 8px rgba(0,0,0,.2);}
+  header p{font-size:13px;opacity:.92;font-weight:500;}
+
+  /* event tabs */
+  .events{display:flex;gap:8px;justify-content:center;margin-top:16px;position:relative;z-index:2;}
+  .ev{flex:0 0 auto;border:none;cursor:pointer;font-family:"Yusei Magic";font-size:14px;
+    padding:9px 16px;border-radius:99px;background:rgba(255,255,255,.22);color:#fff;
+    backdrop-filter:blur(4px);transition:.25s;display:flex;align-items:center;gap:6px;}
+  .ev.active{background:#fff;color:var(--deep);box-shadow:0 4px 12px rgba(0,0,0,.18);transform:translateY(-1px);}
+  .ev .emo{font-size:16px;}
+
+  .wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:18px 16px 56px;}
+
+  .progress-card{background:#fff;border-radius:22px;padding:18px 18px 16px;margin:-22px 0 20px;
+    box-shadow:var(--shadow);position:relative;z-index:2;}
+  .progress-card h2{font-size:15px;color:var(--mid);display:flex;align-items:center;gap:7px;transition:color .4s;}
+  .bar{height:16px;border-radius:99px;background:var(--pale);margin:12px 0 6px;overflow:hidden;}
+  .bar>span{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--aqua),var(--mid));transition:width .5s cubic-bezier(.2,.8,.2,1),background .4s;}
+  .pct{font-family:"Yusei Magic";font-size:13px;color:var(--deep);text-align:right;}
+
+  .stepnav{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+  .stepnav::-webkit-scrollbar{display:none;}
+  .chip{flex:0 0 auto;border:none;cursor:pointer;font-family:inherit;font-weight:700;
+    background:#fff;color:var(--mid);border-radius:99px;padding:9px 14px;font-size:12.5px;
+    box-shadow:0 3px 8px rgba(10,77,104,.1);transition:.25s;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+  .chip .n{background:var(--pale);color:var(--deep);width:22px;height:22px;border-radius:50%;
+    display:grid;place-items:center;font-family:"Yusei Magic";font-size:12px;}
+  .chip.active{background:var(--mid);color:#fff;transform:translateY(-1px);}
+  .chip.active .n{background:rgba(255,255,255,.25);color:#fff;}
+  .chip.done .n{font-size:0;}
+  .chip.done .n::after{content:"✓";font-size:12px;}
+
+  .step{display:none;animation:rise .4s ease both;}
+  .step.show{display:block;}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .card{background:#fff;border-radius:24px;padding:22px 20px;box-shadow:var(--shadow);margin-bottom:18px;}
+  .step-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:6px;}
+  .step-num{flex:0 0 auto;width:52px;height:52px;border-radius:18px;display:grid;place-items:center;
+    font-family:"Yusei Magic";font-size:26px;color:#fff;
+    background:linear-gradient(150deg,var(--mid),var(--aqua));box-shadow:0 6px 14px rgba(23,137,166,.3);transition:background .4s;}
+  .step-head h3{font-family:"Yusei Magic";font-size:20px;color:var(--deep);line-height:1.3;}
+  .step-head .sub{font-size:12.5px;color:var(--mid);font-weight:700;transition:color .4s;}
+
+  .goal{background:var(--foam);border-left:5px solid var(--aqua);border-radius:12px;
+    padding:12px 14px;font-size:14px;margin:14px 0 18px;transition:border-color .4s;}
+  .goal b{color:var(--mid);transition:color .4s;}
+
+  .sec{margin:18px 0;}
+  .sec-t{font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .sec-t .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:16px;flex:0 0 auto;}
+  .ic.say{background:#fff3d6;}.ic.land{background:#ffe0d9;}.ic.water{background:#d7f1f6;}.ic.fix{background:#e9e3ff;}
+  .sec ul{list-style:none;display:flex;flex-direction:column;gap:7px;}
+  .sec li{font-size:13.8px;padding-left:20px;position:relative;}
+  .sec li::before{content:"";position:absolute;left:2px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--aqua);transition:background .4s;}
+  .say-li::before{background:var(--sun)!important;}
+  .fix-li{padding-left:0!important;}
+  .fix-li::before{display:none;}
+  .fix-li .bad{color:var(--coral);font-weight:700;font-size:13px;}
+  .fix-li .good{display:block;font-size:13.5px;margin-top:2px;}
+  .fix-li .good::before{content:"→ なおし方：";color:var(--mid);font-weight:700;}
+  .quote{color:var(--deep);font-weight:700;}
+
+  .checks{background:linear-gradient(160deg,#fffaf0,#fff4dd);border-radius:18px;padding:16px;margin-top:20px;}
+  .checks h4{font-size:14px;color:#b5780a;display:flex;align-items:center;gap:7px;margin-bottom:10px;}
+  .check{display:flex;align-items:flex-start;gap:11px;padding:9px 8px;border-radius:12px;cursor:pointer;}
+  .check:active{background:rgba(255,183,3,.15);}
+  .check input{display:none;}
+  .box{flex:0 0 auto;width:26px;height:26px;border-radius:9px;border:2.5px solid var(--sun);
+    background:#fff;display:grid;place-items:center;transition:.2s;margin-top:1px;}
+  .box::after{content:"✓";color:#fff;font-weight:800;font-size:15px;transform:scale(0);transition:.2s;}
+  .check input:checked + .box{background:var(--sun);border-color:var(--sun);}
+  .check input:checked + .box::after{transform:scale(1);}
+  .check input:checked ~ .ctxt{color:#9a8;text-decoration:line-through;opacity:.7;}
+  .ctxt{font-size:14px;font-weight:600;}
+
+  .navbtns{display:flex;gap:10px;margin-top:6px;}
+  .navbtns button{flex:1;font-family:"M PLUS Rounded 1c";font-weight:800;font-size:14px;cursor:pointer;
+    border:none;border-radius:14px;padding:13px;transition:.2s;}
+  .prev{background:#fff;color:var(--mid);box-shadow:0 3px 8px rgba(10,77,104,.1);}
+  .next{background:var(--mid);color:#fff;box-shadow:0 5px 12px rgba(23,137,166,.3);transition:background .4s;}
+  .navbtns button:disabled{opacity:.35;cursor:default;}
+
+  .tip{background:#fff;border-radius:18px;padding:16px;box-shadow:var(--shadow);font-size:13px;color:#46707d;margin-top:8px;}
+  .tip b{color:var(--mid);transition:color .4s;}
+  .reset{display:block;margin:22px auto 0;background:none;border:1.5px solid var(--line);
+    color:#7aa;border-radius:99px;padding:8px 18px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;}
+
+  .celebrate{position:fixed;inset:0;z-index:50;display:none;place-items:center;
+    background:rgba(10,77,104,.45);backdrop-filter:blur(3px);padding:24px;}
+  .celebrate.show{display:grid;animation:rise .3s ease;}
+  .celebrate .pop{background:#fff;border-radius:26px;padding:30px 26px;text-align:center;max-width:340px;box-shadow:var(--shadow);}
+  .celebrate .big{font-family:"Yusei Magic";font-size:46px;}
+  .celebrate h3{font-family:"Yusei Magic";color:var(--deep);font-size:22px;margin:8px 0;}
+  .celebrate p{font-size:14px;color:#557;margin-bottom:18px;}
+  .celebrate button{background:var(--mid);color:#fff;border:none;border-radius:14px;
+    padding:12px 28px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="waves">
+  <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path id="wavePath" fill="#bfe9f0" d="M0,64 C240,110 480,10 720,48 C960,86 1200,30 1440,64 L1440,120 L0,120 Z"/></svg>
+</div>
+
+<header>
+  <div class="badge">🏊 おうちの方へのガイド</div>
+  <h1>すいえいれんしゅう帳</h1>
+  <p>小学校中〜高学年のお子さんに、ステップで教えよう</p>
+  <div class="events" id="events"></div>
+</header>
+
+<div class="wrap">
+  <div class="progress-card">
+    <h2 id="progTitle">🐬 れんしゅうの記録</h2>
+    <div class="bar"><span id="barFill"></span></div>
+    <div class="pct" id="pctText">0 / 0 クリア</div>
+  </div>
+
+  <div class="stepnav" id="stepnav"></div>
+  <div id="steps"></div>
+
+  <div class="tip">
+    <b>💧 教えるときの心がまえ</b><br>
+    1回の練習で1つできれば大成功。怖がるサインが出たら無理せず水遊びに戻してOK。「できた！」を一緒に喜ぶことが、次へのいちばんの力になります。
+  </div>
+
+  <button class="reset" id="resetBtn">この種目の記録をリセット</button>
+</div>
+
+<div class="celebrate" id="celebrate">
+  <div class="pop">
+    <div class="big">🎉🏊🎉</div>
+    <h3 id="celTitle">ぜんぶクリア！</h3>
+    <p id="celMsg"></p>
+    <button onclick="document.getElementById('celebrate').classList.remove('show')">とじる</button>
+  </div>
+</div>
+
+<script>
+/* ============ 種目データ ============ */
+const EVENTS = {
+  crawl:{
+    label:"クロール", emoji:"🏊", icon:"🐬",
+    colors:{deep:"#0a4d68",mid:"#1789a6",aqua:"#3fc1c9",pale:"#d7f1f6",wave:"#bfe9f0"},
+    cel:"クロールの基本がそろいました。あとは距離をのばして、たくさん泳いで楽しもう！",
+    steps:[
+      {icon:"1",title:"けのび（ストリームライン）",sub:"すべての土台。まっすぐ伸びる姿勢",
+       goal:"壁をけって、<b>手足をピンと伸ばし水面をスーッと進む</b>。全種目の基本です。",
+       say:["「耳を腕ではさんで、しっぽまでまっすぐ！」","「ロケットみたいに細くなってね」","「水の上でまな板になろう」"],
+       land:["立って両手を上で重ね、耳をはさんで背伸び（10秒）","重ねた手の形（甲に手のひら・親指を引っかける）を確認"],
+       water:["浅い所で壁をやさしくけって5秒うつ伏せで進む","顔は水中、目線は真下のプール底へ","慣れたら『だるま浮き→けのび』とつなげる"],
+       fix:[{bad:"お尻や足が沈む",good:"目線を真下に。あごを引きすぎない"},{bad:"進まずすぐ立つ",good:"足裏全体で壁を強くける。『3つ数える間は立たない』"}],
+       checks:["手を重ねて耳をはさめる","壁をけって5秒まっすぐ浮ける","顔を水につけて目を開けられる"]},
+      {icon:"2",title:"バタ足（フラッターキック）",sub:"進む力の半分。脚の付け根から",
+       goal:"けのび姿勢のまま、<b>ひざを伸ばし気味に足の付け根から大きく</b>キックして進む。",
+       say:["「ひざじゃなくて、足のつけ根から」","「足の甲で水をける、つま先はピーン」","「小さく速く、パタパタ」"],
+       land:["プールサイドに腰かけてバタ足（しぶきは小さく）","つま先を伸ばす（底屈）感覚を確認"],
+       water:["ビート板を持ってバタ足で進む","けのび姿勢のままバタ足（板なし）","縁につかまり、白い泡が立つ強さを体感"],
+       fix:[{bad:"ひざが曲がり自転車こぎ",good:"『足を長いまま』太ももから動かす"},{bad:"足が水面から大きく出る",good:"かかとが水面をなでるくらい"},{bad:"進まない",good:"つま先を伸ばせているか確認"}],
+       checks:["足の付け根から動かせる","ビート板で15m進める","つま先を伸ばしてキックできる"]},
+      {icon:"3",title:"腕のかき（プル＆リカバリー）",sub:"水をとらえ、肘から戻す",
+       goal:"片手ずつ、<b>前に入れた手で水をかき、ももまで押して、肘から抜いて前へ戻す</b>を交互に。",
+       say:["「手を前にスーッ、おなか→ももまで押す」","「もどす時はひじを高く、リラックス」","「右・左、かわりばんこ」"],
+       land:["立って片腕ずつ大きく回す（入れる→かく→肘から戻す）","両腕を交互に回しタイミングを覚える"],
+       water:["ビート板を片手で持ち、もう片手でかく→交代","けのびから片手ずつかいて進む（軽くバタ足）","キャッチアップ：前で手をそろえてから次の手"],
+       fix:[{bad:"空中で手を回すだけ",good:"『手のひらで水を後ろへ押す』うちわに見立てる"},{bad:"前でクロスして蛇行",good:"手は肩の前のラインへ、まっすぐ前"},{bad:"戻す手が水面に当たる",good:"肘を先に高く上げてから前へ"}],
+       checks:["片手かきが左右できる","ももまでしっかり押せる","肘を高く戻せる"]},
+      {icon:"4",title:"息つぎ（呼吸）",sub:"いちばんの山場。あわてず横を向く",
+       goal:"かく動きに合わせて<b>顔を横にゴロンと向け、口で吸い、水中で鼻からブクブク吐く</b>。",
+       say:["「まず水の中でブクブク吐ききろう」","「顔を上げないで、横にゴロンと転がすだけ」","「片目とほっぺは水につけたままでいい」"],
+       land:["前かがみで横を向き『パッ』と吸う動作を反復","『ブクブク→パッ』のリズムを声で練習"],
+       water:["壁につかまり、吐く→横向いて吸うをくり返す","ビート板バタ足で横向き呼吸を入れる","片手かき＋息つぎ（かいた側に顔を向ける）"],
+       fix:[{bad:"顔を前(上)に上げて沈む",good:"あごを引いたまま首だけ横に回す。耳は腕につけたまま"},{bad:"苦しい・水を飲む",good:"『水中で全部吐く』が先。吸うのは一瞬でOK"},{bad:"息つぎで足が止まる",good:"『足は動かしっぱなし』と声かけ"}],
+       checks:["水中で鼻からしっかり吐ける","顔を横に向けて吸える","息つぎ中もバタ足が続く"]},
+      {icon:"5",title:"コンビネーション",sub:"手・足・息をつなげて泳ぐ",
+       goal:"<b>かく・ける・息つぎ</b>をひとつの流れにして、ゆっくり長く泳ぐ。",
+       say:["「速くより、ゆっくり大きく」","「3回かいたら1回息つぎから始めよう」","「届く所まででいい。少しずつのばそう」"],
+       land:["その場で『右かき・左かき・横向いてパッ』のリズム確認","腕を回しながら呼吸のタイミング合わせ"],
+       water:["5m→10m→15mと少しずつ延長","苦しければ立ってOK。『止まらず形を保つ』優先","通しで泳ぎ、できた所をたくさんほめる"],
+       fix:[{bad:"全部同時で混乱",good:"一度に1つ。『今日は息つぎだけ』とテーマを絞る"},{bad:"後半でフォームがくずれる",good:"短い距離で『きれいに終わる』を反復。疲れる前にやめる"},{bad:"息つぎで毎回止まる",good:"STEP4へ戻り片手かき＋呼吸を再練習"}],
+       checks:["手・足・息をつなげられる","止まらず10m泳げる","息つぎを入れて続けて泳げる"]}
+    ]
+  },
+
+  back:{
+    label:"背泳ぎ", emoji:"🛟", icon:"☁️",
+    colors:{deep:"#1d4e89",mid:"#3f6fc4",aqua:"#7aa7ec",pale:"#dde8fb",wave:"#c3d6f5"},
+    cel:"背泳ぎの基本がそろいました。空を見ながら、リラックスして長く泳いでみよう！",
+    steps:[
+      {icon:"1",title:"背うき（ばのび）",sub:"仰向けでまっすぐ・力をぬいて浮く",
+       goal:"<b>仰向けで体をまっすぐ伸ばし、耳まで水につけてリラックスして浮く</b>。背泳ぎの土台です。",
+       say:["「おへそを天井に突き出してごらん」","「あごを軽く上げて、耳まで水につけよう」","「体の力をぬいて、ふわーっと」"],
+       land:["仰向けに寝て体を一直線、おなかを少し持ち上げる感覚","手は体の横、または頭の上に伸ばす形を確認"],
+       water:["壁につかまって仰向け→そっと手をはなす","はじめは頭をそっと支えてあげて安心させる","浅い所で『5秒うけみ』からスタート"],
+       fix:[{bad:"お尻が沈んでしまう",good:"おへそを上へ突き出す。あごを引きすぎない"},{bad:"こわがる・体が固まる",good:"頭を支えて『大丈夫』と安心を。浅い所で短く"}],
+       checks:["仰向けで5秒うける","耳まで水につけられる","力を抜いてリラックスできる"]},
+      {icon:"2",title:"バタ足（仰向けキック）",sub:"ひざを水面から出さず蹴り上げる",
+       goal:"背うきのまま、<b>足の付け根から、足の甲で水を蹴り上げて</b>進む。",
+       say:["「ひざを水面から出さないで」","「足の甲で水を上にけり上げる」","「ひざは少しだけ曲げて、つけ根から」"],
+       land:["仰向けで寝てバタ足、ひざを伸ばし気味に","足の甲で蹴り上げる向きを確認"],
+       water:["ビート板をおなかに抱えて仰向けキック","両手を頭の上に伸ばしてキック","小さなしぶきが足元で立つ強さを体感"],
+       fix:[{bad:"ひざが水面に出て自転車こぎ",good:"水面下で動かす。太ももから蹴り上げる"},{bad:"進まない",good:"足の甲で水をける意識。つま先を伸ばす"},{bad:"沈む",good:"STEP1の背うき姿勢へ。おへそを上げる"}],
+       checks:["仰向けキックで進める","ひざを出さずに蹴れる","つま先を伸ばせる"]},
+      {icon:"3",title:"腕のかき（バックストローク）",sub:"風車のように交互に、小指から入れる",
+       goal:"腕を風車のように交互に回し、<b>小指から水に入れ、手のひらで水を足の方へ押す</b>。",
+       say:["「親指から抜いて、小指から入れよう」","「耳の横をまっすぐ通すよ」","「片手ずつ、かわりばんこに大きく」"],
+       land:["立って腕を後ろへ大きく回す","手のひらの向き（入れる時は小指側）を確認"],
+       water:["片手ずつかいて進む（反対の手は頭上に伸ばす）","耳の横を手が通るのを意識","ゆっくり交互に回す"],
+       fix:[{bad:"手が体から離れて蛇行する",good:"耳の横をまっすぐ通す。肩の延長線で入れる"},{bad:"水をかけていない",good:"手のひらで水を足の方向へ押す"},{bad:"バランスがくずれる",good:"片手かきをゆっくり、頭を動かさない"}],
+       checks:["小指から入れられる","片手かきが左右できる","耳の横を通せる"]},
+      {icon:"4",title:"まっすぐ・姿勢",sub:"背泳ぎ特有の山場。曲がらず頭を安定",
+       goal:"顔が水面に出ているので<b>呼吸は楽。代わりに『まっすぐ進む・頭をぐらつかせない』</b>が課題です。",
+       say:["「天井のあの線を見ながら泳ごう」","「頭をぐらぐらさせないでね」","「息は楽に、いつでも吸えるよ」"],
+       land:["まっすぐ寝て頭を固定する意識","左右の手の力を均等にするイメージ"],
+       water:["天井の梁やラインを目印にまっすぐ泳ぐ","コースロープから離れて中央を保つ","顔に水がかかっても落ち着いてリズムよく吐く"],
+       fix:[{bad:"だんだん曲がってしまう",good:"左右の手の力を均等に。頭を動かさず一点を見る"},{bad:"顔に水がかかって苦しい",good:"あわてず、口は水中で軽く吐き、上で吸う"},{bad:"頭が左右に振れる",good:"あごを安定させ、目線を真上一点に固定"}],
+       checks:["天井を見て頭を固定できる","まっすぐ進める","呼吸を楽に続けられる"]},
+      {icon:"5",title:"コンビネーション",sub:"キックと腕をつなげて泳ぐ",
+       goal:"<b>仰向けキックと交互の腕のかき</b>をつなげて、長くまっすぐ泳ぐ。",
+       say:["「足は止めずに、手はかわりばんこ」","「あわてず大きく、ゆったり」","「届く所まででいいよ」"],
+       land:["『右かき・左かき』のリズムを腕で確認","キックを止めない意識を声に出す"],
+       water:["5m→10m→15mと延長","止まらず形を保つことを優先","通しで泳ぎ、まっすぐ泳げた所をほめる"],
+       fix:[{bad:"手をかくと足が止まる",good:"『足は動かしっぱなし』STEP2のキックを再確認"},{bad:"進むほど曲がる",good:"STEP4へ。頭を固定し左右均等に"},{bad:"沈みがち",good:"おへそを上げる背うき姿勢を保つ"}],
+       checks:["手足をつなげられる","止まらず10m泳げる","まっすぐ続けて泳げる"]}
+    ]
+  },
+
+  breast:{
+    label:"平泳ぎ", emoji:"🐸", icon:"🐸",
+    colors:{deep:"#1b6b4c",mid:"#2e9e6b",aqua:"#6dd49e",pale:"#d8f3e4",wave:"#bfe9d4"},
+    cel:"平泳ぎの基本がそろいました。『のびる時間』を大事に、ゆったり長く泳いでみよう！",
+    steps:[
+      {icon:"1",title:"けのび・姿勢",sub:"うつ伏せでまっすぐ伸びる土台",
+       goal:"壁をけって<b>手足をピンと伸ばし、水面と平行にスーッと進む</b>。平泳ぎは『のび』がとても大切。",
+       say:["「手も足もピンと伸ばして」","「水面と平行に、細くなって」","「のびてる時間を作ろうね」"],
+       land:["立って両手を上で重ね、耳をはさんで背伸び","水面と平行になる姿勢をイメージ"],
+       water:["壁をけってけのび、5秒キープ","顔は水中、目線は真下","『けのび→止まる前に立つ』をくり返す"],
+       fix:[{bad:"足が沈む",good:"目線を真下に。あごを引きすぎない"},{bad:"すぐ立つ",good:"のびる時間を意識。『3つ数えるまで』"}],
+       checks:["手足を伸ばしてけのびできる","5秒まっすぐ進める","顔を水につけられる"]},
+      {icon:"2",title:"キック（カエル足）",sub:"平泳ぎの最大の山場。足の裏で蹴る",
+       goal:"<b>かかとをお尻に引きつけ→足首を立て→足の裏とすねで水を後ろに蹴って、足をそろえて伸びる</b>。",
+       say:["「かかとをおしりに引きよせて」","「足の裏で水をはさんで、後ろにける」","「けったら足をそろえてスーッと伸びる」","「つま先は外向きにね」"],
+       land:["座って・うつ伏せで『引きつけ→足首を立てる→蹴って閉じる』をゆっくり","足の裏で蹴る向きを手でなぞって確認"],
+       water:["ビート板を持ってキックだけで進む","壁につかまり足の動きをチェック","けのび→1キック→そろえて伸びる、を1回ずつ"],
+       fix:[{bad:"足の甲で蹴る（あおり足）",good:"足首を立てて『足の裏』で蹴る。つま先を外へ"},{bad:"ひざを前に引きすぎる",good:"かかとをお尻へ。ひざは開きすぎない"},{bad:"蹴った後に伸びない",good:"蹴ったら必ず足をそろえてグライド"}],
+       checks:["かかとをお尻に引ける","足の裏で蹴って進める","蹴った後に足をそろえて伸びられる"]},
+      {icon:"3",title:"腕のかき（ハートを描く）",sub:"小さく丸く、胸の前で手を合わせる",
+       goal:"<b>手のひらで外→内へハートを描くようにかき、胸の前で手を合わせて、前へ伸ばす</b>。かきすぎないのがコツ。",
+       say:["「ハートを描くように、外から内へ」","「胸の前で手を合わせて、前にスーッ」","「ももまで引かない、小さくね」"],
+       land:["立ってハートを描く腕の動作をくり返す","『かいたら必ず前に伸ばす』を確認"],
+       water:["足はキックを止めて腕だけで進む","けのびから腕だけのかきを練習","かく→手を合わせる→伸ばす、を区切って"],
+       fix:[{bad:"後ろまで大きくかきすぎる",good:"胸の前まででOK。ももまで引かない"},{bad:"前に伸びない",good:"かいたら両手を必ず前にそろえて伸ばす"},{bad:"頭だけ動く",good:"腕の動きに集中、体は水面と平行に"}],
+       checks:["外→内へハートが描ける","胸の前で手を合わせられる","かいたら前に伸ばせる"]},
+      {icon:"4",title:"呼吸",sub:"かく動きに合わせて顔を上げる",
+       goal:"<b>腕をかくと同時に自然に顔が上がって口で吸い、伸びる時に顔を水中へ戻す</b>。",
+       say:["「手でかいた時に、自然と顔が上がるよ」","「あごを少し前に出して、ほんの少し上げるだけ」","「吸ったらすぐ顔をもどして伸びる」"],
+       land:["かき動作に合わせて顔を上げる練習","『かく時に吸う』タイミングを固定"],
+       water:["壁につかまり『かく→吸う→伸びる』を反復","立った状態でかきと呼吸を合わせる","ブクブク（水中）→パッ（かく時に吸う）"],
+       fix:[{bad:"顔を上げすぎて体が沈む",good:"あごを前に少しだけ。高く上げない"},{bad:"タイミングがバラバラ",good:"『かく時に吸う』を毎回そろえる"},{bad:"吸えない",good:"先に水中で吐ききる。吸うのは一瞬"}],
+       checks:["かきに合わせて吸える","あごを上げすぎずに吸える","吸ったら顔をもどせる"]},
+      {icon:"5",title:"コンビネーション",sub:"手→足→のびる、のリズムが命",
+       goal:"<b>『手をかく→息を吸う→足を蹴る→グライド（伸びる）』</b>の1かき1けりを、ゆったりつなげる。",
+       say:["「手→足→のびる、の順番だよ」","「『いち（かく）、に（ける）、すーっ（のびる）』」","「のびる時間を大事に、あわてない」"],
+       land:["その場で『かく→ける→のびる』の順を声に出す","手が先・足が後、を体で覚える"],
+       water:["壁から1サイクルずつ→5m→10m","『のびる』局面を長くとる","手と足が同時にならないよう順番を確認"],
+       fix:[{bad:"手と足が同時になる",good:"手が先・足が後。間に『のび』を入れる"},{bad:"進まず忙しい",good:"1サイクルをゆっくり大きく。のびを長く"},{bad:"沈んでしまう",good:"キックの後にしっかりグライド姿勢を作る"}],
+       checks:["手→足→のびの順でできる","1かき1けりのリズムで泳げる","止まらず10m泳げる"]}
+    ]
+  }
+};
+
+/* ============ 状態 ============ */
+const ORDER = ["crawl","back","breast"];
+let curEvent = localStorage.getItem("swimCoachEvent") || "crawl";
+if(!EVENTS[curEvent]) curEvent="crawl";
+let current = 0;
+const storeKey = ev => "swimCoach_"+ev;
+let done = JSON.parse(localStorage.getItem(storeKey(curEvent)) || "{}");
+
+const stepsEl=document.getElementById("steps");
+const navEl=document.getElementById("stepnav");
+const evWrap=document.getElementById("events");
+
+function applyColors(c){
+  const r=document.documentElement.style;
+  r.setProperty("--deep",c.deep); r.setProperty("--mid",c.mid);
+  r.setProperty("--aqua",c.aqua); r.setProperty("--pale",c.pale);
+  r.setProperty("--headg",`linear-gradient(160deg,${c.deep},${c.mid} 70%,${c.aqua})`);
+  document.getElementById("wavePath").setAttribute("fill",c.wave);
+}
+
+function totalChecks(){return EVENTS[curEvent].steps.reduce((a,s)=>a+s.checks.length,0);}
+function doneCount(){return Object.values(done).filter(Boolean).length;}
+function buildList(arr,cls=""){return arr.map(x=>`<li class="${cls}">${x}</li>`).join("");}
+
+function renderEvents(){
+  evWrap.innerHTML="";
+  ORDER.forEach(ev=>{
+    const e=EVENTS[ev];
+    const b=document.createElement("button");
+    b.className="ev"+(ev===curEvent?" active":"");
+    b.innerHTML=`<span class="emo">${e.emoji}</span>${e.label}`;
+    b.onclick=()=>{
+      if(ev===curEvent)return;
+      curEvent=ev; current=0; celebrated=false;
+      localStorage.setItem("swimCoachEvent",ev);
+      done=JSON.parse(localStorage.getItem(storeKey(ev))||"{}");
+      applyColors(EVENTS[ev].colors);
+      renderEvents(); render();
+      window.scrollTo({top:0,behavior:"smooth"});
+    };
+    evWrap.appendChild(b);
+  });
+  document.getElementById("progTitle").innerHTML=`${EVENTS[curEvent].icon} ${EVENTS[curEvent].label}のきろく`;
+}
+
+function render(){
+  const STEPS=EVENTS[curEvent].steps;
+  stepsEl.innerHTML=""; navEl.innerHTML="";
+  STEPS.forEach((s,i)=>{
+    const stepDone=s.checks.every((_,ci)=>done[`${i}-${ci}`]);
+    const chip=document.createElement("button");
+    chip.className="chip"+(i===current?" active":"")+(stepDone?" done":"");
+    chip.innerHTML=`<span class="n">${i+1}</span>STEP${i+1}`;
+    chip.onclick=()=>{current=i;render();window.scrollTo({top:0,behavior:"smooth"});};
+    navEl.appendChild(chip);
+
+    const checksHtml=s.checks.map((c,ci)=>{
+      const id=`${i}-${ci}`;
+      return `<label class="check"><input type="checkbox" data-id="${id}" ${done[id]?"checked":""}>
+        <span class="box"></span><span class="ctxt">${c}</span></label>`;
+    }).join("");
+    const fixHtml=s.fix.map(f=>`<li class="fix-li"><span class="bad">⚠ ${f.bad}</span><span class="good">${f.good}</span></li>`).join("");
+
+    const div=document.createElement("div");
+    div.className="step"+(i===current?" show":"");
+    div.innerHTML=`
+      <div class="card">
+        <div class="step-head">
+          <div class="step-num">${s.icon}</div>
+          <div><h3>${s.title}</h3><div class="sub">${s.sub}</div></div>
+        </div>
+        <div class="goal">🎯 <b>ゴール：</b>${s.goal}</div>
+        <div class="sec"><div class="sec-t"><span class="ic say">🗣️</span>こえかけの例</div>
+          <ul>${buildList(s.say.map(q=>`<span class="quote">${q}</span>`),"say-li")}</ul></div>
+        <div class="sec"><div class="sec-t"><span class="ic land">🏖️</span>陸でのれんしゅう</div>
+          <ul>${buildList(s.land)}</ul></div>
+        <div class="sec"><div class="sec-t"><span class="ic water">🌊</span>水でのれんしゅう</div>
+          <ul>${buildList(s.water)}</ul></div>
+        <div class="sec"><div class="sec-t"><span class="ic fix">🔧</span>つまずいたら</div>
+          <ul>${fixHtml}</ul></div>
+        <div class="checks"><h4>⭐ できたらチェック！</h4>${checksHtml}</div>
+      </div>
+      <div class="navbtns">
+        <button class="prev" ${i===0?"disabled":""}>← 前へ</button>
+        <button class="next" ${i===STEPS.length-1?"disabled":""}>次へ →</button>
+      </div>`;
+    stepsEl.appendChild(div);
+
+    div.querySelectorAll(".check input").forEach(inp=>{
+      inp.addEventListener("change",e=>{
+        done[e.target.dataset.id]=e.target.checked;
+        localStorage.setItem(storeKey(curEvent),JSON.stringify(done));
+        updateProgress();
+        navEl.children[i].classList.toggle("done",s.checks.every((_,ci)=>done[`${i}-${ci}`]));
+        if(doneCount()===totalChecks()) showCelebrate();
+      });
+    });
+    div.querySelector(".prev").onclick=()=>{if(current>0){current--;render();window.scrollTo({top:0,behavior:"smooth"});}};
+    div.querySelector(".next").onclick=()=>{if(current<STEPS.length-1){current++;render();window.scrollTo({top:0,behavior:"smooth"});}};
+  });
+  updateProgress();
+}
+
+function updateProgress(){
+  const t=totalChecks(),d=doneCount();
+  document.getElementById("barFill").style.width=(t?d/t*100:0)+"%";
+  document.getElementById("pctText").textContent=`${d} / ${t} クリア`;
+}
+
+let celebrated=false;
+function showCelebrate(){
+  if(celebrated)return; celebrated=true;
+  document.getElementById("celTitle").textContent=`${EVENTS[curEvent].label} ぜんぶクリア！`;
+  document.getElementById("celMsg").textContent=EVENTS[curEvent].cel;
+  document.getElementById("celebrate").classList.add("show");
+}
+
+document.getElementById("resetBtn").onclick=()=>{
+  if(confirm(`${EVENTS[curEvent].label}の記録をぜんぶ消しますか？`)){
+    done={}; celebrated=false; localStorage.removeItem(storeKey(curEvent)); render();
+  }
+};
+
+applyColors(EVENTS[curEvent].colors);
+renderEvents();
+render();
+</script>
+</body>
+</html>
